@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MealMaster - Planificateur de Repas Hebdomadaire</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#4F46E5',
+              secondary: '#10B981',
+            },
+          },
+        },
+      }
+    </script>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <main class="container mx-auto px-4 py-8">
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Weekly Meal Planner -->
+        <div class="lg:w-2/3">
+          <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-gray-800">
+                Plan de Repas Hebdomadaire
+              </h2>
+              <button
+                id="resetBtn"
+                class="flex items-center gap-2 text-red-500 hover:text-red-700"
+              >
+                <i data-feather="trash-2" class="w-4 h-4"></i>
+                Réinitialiser
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead>
+                  <tr class="border-b border-gray-200">
+                    <th class="text-left py-3 px-2 w-24">Jour</th>
+                    <th class="text-left py-3 px-2">Petit-déjeuner</th>
+                    <th class="text-left py-3 px-2">Déjeuner</th>
+                    <th class="text-left py-3 px-2">Dîner</th>
+                  </tr>
+                </thead>
+                <tbody id="mealPlanTable">
+                  <!-- Days will be populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Add Meal Form -->
+          <div class="bg-white rounded-xl shadow-md p-6 mt-6">
+            <h3 class="text-xl font-semibold mb-4 text-gray-800">
+              Ajouter un Repas
+            </h3>
+            <form id="mealForm" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Jour</label
+                  >
+                  <select
+                    id="daySelect"
+                    class="p-2 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                  >
+                    <option value="monday">Lundi</option>
+                    <option value="tuesday">Mardi</option>
+                    <option value="wednesday">Mercredi</option>
+                    <option value="thursday">Jeudi</option>
+                    <option value="friday">Vendredi</option>
+                    <option value="saturday">Samedi</option>
+                    <option value="sunday">Dimanche</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Type de Repas</label
+                  >
+                  <select
+                    id="mealTypeSelect"
+                    class="p-2 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                  >
+                    <option value="breakfast">Petit-déjeuner</option>
+                    <option value="lunch">Déjeuner</option>
+                    <option value="dinner">Dîner</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                  >Nom du Repas</label
+                >
+                <input
+                  type="text"
+                  id="mealNameInput"
+                  required
+                  class="p-2 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700"
+                  >Ingrédients</label
+                >
+                <div id="ingredientsContainer" class="space-y-2">
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Ingrédient"
+                      name="ingredient"
+                      class="p-2 flex-1 rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Qté"
+                      name="quantity"
+                      class="p-2 w-20 rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                    />
+                    <select
+                      name="unit"
+                      class="p-2 w-24 rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                    >
+                      <option value="g">g</option>
+                      <option value="kg">kg</option>
+                      <option value="ml">ml</option>
+                      <option value="l">l</option>
+                      <option value="tsp">tsp</option>
+                      <option value="tbsp">tbsp</option>
+                      <option value="cup">cup</option>
+                      <option value="piece">piece</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="removeIngredientBtn text-red-500 hover:text-red-700"
+                    >
+                      <i data-feather="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  id="addIngredientBtn"
+                  class="flex items-center gap-1 text-sm text-primary hover:text-primary-dark"
+                >
+                  <i data-feather="plus" class="w-4 h-4"></i>
+                  Ajouter Ingrédient
+                </button>
+              </div>
+              <button
+                type="submit"
+                class="w-full bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded-md transition duration-200 flex items-center justify-center gap-2"
+              >
+                <i data-feather="plus-circle"></i>
+                Ajouter Repas
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Grocery List -->
+        <div class="lg:w-1/3">
+          <div class="bg-white rounded-xl shadow-md p-6 sticky top-6">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-gray-800">Liste de Courses</h2>
+              <div class="flex gap-2">
+                <button
+                  id="printBtn"
+                  class="p-2 text-gray-600 hover:text-primary rounded-full hover:bg-gray-100"
+                >
+                  <i data-feather="printer" class="w-4 h-4"></i>
+                </button>
+                <button
+                  id="clearListBtn"
+                  class="p-2 text-gray-600 hover:text-red-500 rounded-full hover:bg-gray-100"
+                >
+                  <i data-feather="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="groceryList" class="space-y-3">
+              <div class="text-center py-4 text-gray-400 italic">
+                Ajoutez des repas pour générer votre liste de courses
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <custom-footer></custom-footer>
+
+    <!-- Meal Modal -->
+    <div
+      id="mealModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden"
+    >
+      <div
+        class="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto"
+      >
+        <div class="p-6">
+          <div class="flex justify-between items-start mb-4">
+            <h3
+              id="modalMealTitle"
+              class="text-xl font-bold text-gray-800"
+            ></h3>
+            <button
+              id="closeModalBtn"
+              class="text-gray-400 hover:text-gray-600"
+            >
+              <i data-feather="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div class="mb-4">
+            <h4 class="font-medium text-gray-700 mb-2">Ingrédients</h4>
+            <ul id="modalIngredientsList" class="space-y-1">
+              <!-- Ingredients will be populated by JS -->
+            </ul>
+          </div>
+
+          <div class="flex gap-2">
+            <button
+              id="editMealBtn"
+              class="bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded-md transition duration-200 flex items-center gap-2"
+            >
+              <i data-feather="edit" class="w-4 h-4"></i>
+              Modifier
+            </button>
+            <button
+              id="deleteMealBtn"
+              class="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-md transition duration-200 flex items-center gap-2"
+            >
+              <i data-feather="trash-2" class="w-4 h-4"></i>
+              Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="components/footer.js"></script>
+    <script src="script.js"></script>
+    <script>
+      feather.replace()
+    </script>
+  </body>
+</html>

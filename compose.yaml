@@ -1,0 +1,9 @@
+services:
+  meal-weekly-plan:
+    container_name: meal-weekly-plan
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      # Map container port 80 to host port 8080 (or any other available port)
+      - '8088:8088'

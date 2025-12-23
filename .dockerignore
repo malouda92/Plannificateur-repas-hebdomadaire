@@ -1,0 +1,10 @@
+.git
+node_modules/
+.dockerignore
+.gitignore
+.prettierignore
+.prettierrc.json
+compose.yaml
+Dockerfile
+package-lock.json
+package.json
